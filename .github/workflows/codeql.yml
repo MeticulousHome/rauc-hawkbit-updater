@@ -9,9 +9,15 @@ on:
     - cron: "23 8 * * 5"
 
 jobs:
+  pick:
+    uses: MeticulousHome/office-runners-pick/.github/workflows/pick-runner.yml@main
+    secrets:
+      OFFICE_RUNNERS_READER_KEY: ${{ secrets.OFFICE_RUNNERS_READER_KEY }}
+
   analyze:
     name: Analyze
-    runs-on: ${{ fromJSON(vars.OFFICE_RUNNERS == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","Linux","x64","office"]' || '"ubuntu-latest"') }}
+    needs: pick
+    runs-on: ${{ fromJSON(needs.pick.outputs.general == 'true' && '["self-hosted","Linux","x64","office"]' || '"ubuntu-latest"') }}
     permissions:
       actions: read
       contents: read
